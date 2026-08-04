@@ -1,0 +1,58 @@
+{
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "syfplus-92958",
+                    "appId": "1:156137085905:android:5dbc663b467e6a9885def0",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "ios": {
+                "default": {
+                    "projectId": "syfplus-92958",
+                    "appId": "1:156137085905:ios:c28e30c84685899185def0",
+                    "uploadDebugSymbols": false,
+                    "fileOutput": "ios/Runner/GoogleService-Info.plist"
+                }
+            },
+            "macos": {
+                "default": {
+                    "projectId": "syfplus-92958",
+                    "appId": "1:156137085905:ios:c28e30c84685899185def0",
+                    "uploadDebugSymbols": false,
+                    "fileOutput": "macos/Runner/GoogleService-Info.plist"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "syfplus-92958",
+                    "configurations": {
+                        "android": "1:156137085905:android:5dbc663b467e6a9885def0",
+                        "ios": "1:156137085905:ios:c28e30c84685899185def0",
+                        "macos": "1:156137085905:ios:c28e30c84685899185def0",
+                        "web": "1:156137085905:web:510b5866a387d88185def0",
+                        "windows": "1:156137085905:web:71fcbbc30596184e85def0"
+                    }
+                }
+            }
+        }
+    },
+    "functions": [
+        {
+            "source": "functions",
+            "codebase": "default",
+            "disallowLegacyRuntimeConfig": true,
+            "ignore": [
+                "node_modules",
+                ".git",
+                "firebase-debug.log",
+                "firebase-debug.*.log",
+                "*.local"
+            ],
+            "predeploy": [
+                "npm --prefix \"$RESOURCE_DIR\" run lint"
+            ]
+        }
+    ]
+}

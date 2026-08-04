@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Joining Live Stream…</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #13131a;
+            --border: rgba(255, 255, 255, 0.07);
+            --primary: #ff4d6d;
+            --primary2: #ff2d55;
+            --glow: rgba(255, 77, 109, 0.35);
+            --text: #f0f0f5;
+            --muted: rgba(240, 240, 245, 0.45);
+            --radius: 20px;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ── Background noise + radial ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255, 77, 109, 0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 80% 80%, rgba(100, 60, 255, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            background-size: 180px;
+            opacity: .5;
+            pointer-events: none;
+        }
+
+        /* ── Card ── */
+        .card {
+            position: relative;
+            z-index: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 48px 44px 44px;
+            max-width: 420px;
+            width: calc(100% - 40px);
+            text-align: center;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border);
+            animation: fadeUp .55s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── Live badge ── */
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 45, 85, 0.12);
+            border: 1px solid rgba(255, 45, 85, 0.3);
+            color: var(--primary);
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            padding: 5px 13px;
+            border-radius: 100px;
+            margin-bottom: 28px;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 var(--glow);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px transparent;
+            }
+        }
+
+        /* ── Icon ring ── */
+        .icon-ring {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, #c2185b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 32px var(--glow);
+            animation: fadeUp .55s .1s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .icon-ring svg {
+            width: 32px;
+            height: 32px;
+            fill: #fff;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -.01em;
+            margin-bottom: 10px;
+            animation: fadeUp .55s .15s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 36px;
+            animation: fadeUp .55s .2s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        /* ── Progress bar ── */
+        .progress-wrap {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 100px;
+            height: 5px;
+            margin-bottom: 36px;
+            overflow: hidden;
+            animation: fadeUp .55s .25s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary2), var(--primary));
+            border-radius: 100px;
+            transition: width .35s ease;
+            box-shadow: 0 0 10px var(--glow);
+        }
+
+        /* ── Status text ── */
+        .status {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 28px;
+            min-height: 20px;
+            animation: fadeUp .55s .3s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        /* ── Button ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary) 0%, #c2185b 100%);
+            color: #fff;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            cursor: pointer;
+            width: 100%;
+            text-decoration: none;
+            box-shadow: 0 4px 20px var(--glow);
+            transition: opacity .18s, transform .18s, box-shadow .18s;
+            animation: fadeUp .55s .35s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .btn:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px var(--glow);
+        }
+
+        .btn:active {
+            opacity: .95;
+            transform: translateY(0);
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+            fill: #fff;
+            flex-shrink: 0;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            box-shadow: none;
+            margin-top: 10px;
+            font-size: 13px;
+            padding: 11px 20px;
+        }
+
+        .btn-outline:hover {
+            border-color: rgba(255, 255, 255, 0.18);
+            color: var(--text);
+            box-shadow: none;
+        }
+
+        /* ── Error state ── */
+        .error-icon {
+            color: #ff6b6b;
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ── Room ID chip ── */
+        .room-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'DM Mono', 'Courier New', monospace;
+            margin-bottom: 24px;
+            letter-spacing: .05em;
+        }
+
+        .footer-note {
+            margin-top: 20px;
+            font-size: 11.5px;
+            color: rgba(240, 240, 245, 0.22);
+            animation: fadeUp .55s .4s cubic-bezier(.22, 1, .36, 1) both;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card" id="card">
+
+        <!-- ── Loading state ── -->
+        <div id="state-loading">
+            <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+            <div class="icon-ring">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z" />
+                </svg>
+            </div>
+            <h1>Joining Live<br />Stream…</h1>
+            <p class="sub" id="room-sub">Opening Syf Plus for you.</p>
+            <div class="progress-wrap">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p class="status" id="status-text">Launching app…</p>
+            <a href="#" class="btn" id="btn-open">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z" />
+                </svg>
+                Open in Syf Plus
+            </a>
+            <a href="#" class="btn btn-outline hidden" id="btn-store">Get the App</a>
+            <p class="footer-note">Make sure Syf Plus is installed on your device.</p>
+        </div>
+
+        <!-- ── Error state ── -->
+        <div id="state-error" class="hidden">
+            <div class="error-icon">⚠️</div>
+            <h1 style="font-size:22px;margin-bottom:8px;">Stream Unavailable</h1>
+            <p class="sub" id="error-msg">This live stream has ended or could not be found.</p>
+        </div>
+
+    </div>
+
+    <script>
+        const ANDROID_PACKAGE = 'com.sauti.faraja';
+        const IOS_APP_STORE = 'https://apps.apple.com/app/idXXXXXXXXX';
+        const PLAY_STORE = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
+
+        const params = new URLSearchParams(window.location.search);
+        const roomId = params.get('roomId');
+        const deepLink = roomId ? `syfplus://live?roomId=${roomId}` : null;
+
+        const progress = document.getElementById('progress-bar');
+        const statusTxt = document.getElementById('status-text');
+        const btnOpen = document.getElementById('btn-open');
+        const btnStore = document.getElementById('btn-store');
+        const roomSub = document.getElementById('room-sub');
+
+        function showError(msg) {
+            document.getElementById('state-loading').classList.add('hidden');
+            document.getElementById('state-error').classList.remove('hidden');
+            document.getElementById('error-msg').textContent = msg;
+        }
+
+        function animateProgress(to, duration = 600) {
+            const start = parseFloat(progress.style.width) || 0;
+            const diff = to - start;
+            const t0 = performance.now();
+            function step(now) {
+                const p = Math.min((now - t0) / duration, 1);
+                const ease = 1 - Math.pow(1 - p, 3);
+                progress.style.width = (start + diff * ease) + '%';
+                if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        if (!roomId) {
+            showError('No room ID was provided in this link.');
+        } else {
+            // Show room ID in subtitle
+            roomSub.textContent = `Room · ${roomId}`;
+            btnOpen.href = deepLink;
+
+            // Detect platform
+            const ua = navigator.userAgent || '';
+            const isIOS = /iphone|ipad|ipod/i.test(ua);
+            const isAndroid = /android/i.test(ua);
+            const storeUrl = isIOS ? IOS_APP_STORE : PLAY_STORE;
+            btnStore.href = storeUrl;
+
+            // Step 1 — launch
+            animateProgress(40, 500);
+            statusTxt.textContent = 'Opening app…';
+            window.location.href = deepLink;
+
+            // Step 2 — still here? show fallback
+            setTimeout(() => {
+                animateProgress(75, 400);
+                statusTxt.textContent = 'App not opening? Try the button below.';
+                btnStore.classList.remove('hidden');
+            }, 2000);
+
+            // Step 3 — offer store
+            setTimeout(() => {
+                animateProgress(100, 300);
+                statusTxt.textContent = 'If Syf Plus isn\'t installed, get it from the store.';
+            }, 4000);
+        }
+    </script>
+</body>
+
+</html>
